@@ -1,0 +1,5 @@
+[functions.mqtt-ingest]
+verify_jwt = false
+
+[functions.publish-command]
+verify_jwt = false

@@ -1,33 +1,58 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
+import React from "react";
 
 import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useTheme } from "@/hooks/use-theme";
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { palette } = useTheme();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
+        tabBarActiveTintColor: palette.primary,
+        tabBarInactiveTintColor: palette.tab,
+        tabBarStyle: {
+          backgroundColor: palette.surface,
+          borderTopColor: palette.border,
+        },
+        headerStyle: {
+          backgroundColor: palette.surface,
+        },
+        headerTintColor: palette.text,
+        headerTitleStyle: {
+          fontWeight: "800",
+        },
+        headerShadowVisible: false,
         tabBarButton: HapticTab,
       }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: "Inicio",
+          tabBarIcon: ({ color, size }) => <Ionicons size={size} name="shield-checkmark" color={color} />,
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="sensores"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: "Sensores",
+          tabBarIcon: ({ color, size }) => <Ionicons size={size} name="radio-button-on" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="historial"
+        options={{
+          title: "Historial",
+          tabBarIcon: ({ color, size }) => <Ionicons size={size} name="time" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="configuracion"
+        options={{
+          title: "Configuracion",
+          tabBarIcon: ({ color, size }) => <Ionicons size={size} name="settings" color={color} />,
         }}
       />
     </Tabs>

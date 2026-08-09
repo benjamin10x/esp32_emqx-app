@@ -1,24 +1,47 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import "react-native-reanimated";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { AlarmNotifier } from "@/components/alarm/alarm-notifier";
+import { ThemePreferenceProvider } from "@/contexts/theme-context";
+import { useTheme } from "@/hooks/use-theme";
 
 export const unstable_settings = {
-  anchor: '(tabs)',
+  anchor: "(tabs)",
 };
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  return (
+    <ThemePreferenceProvider>
+      <RootNavigation />
+    </ThemePreferenceProvider>
+  );
+}
+
+function RootNavigation() {
+  const { themeName, palette } = useTheme();
+  const baseTheme = themeName === "dark" ? DarkTheme : DefaultTheme;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider
+      value={{
+        ...baseTheme,
+        colors: {
+          ...baseTheme.colors,
+          background: palette.background,
+          card: palette.surface,
+          text: palette.text,
+          border: palette.border,
+          primary: palette.primary,
+        },
+      }}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+        <Stack.Screen name="modal" options={{ presentation: "modal", title: "Acerca de" }} />
       </Stack>
-      <StatusBar style="auto" />
+      <AlarmNotifier />
+      <StatusBar style={themeName === "dark" ? "light" : "dark"} />
     </ThemeProvider>
   );
 }
