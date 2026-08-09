@@ -1,5 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2.110.7";
 
+import { sendIntrusionPushNotification } from "../_shared/sendExpoPush.ts";
+import { shouldNotifyIntrusion } from "../_shared/notificationRules.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-mqtt-ingest-secret",
@@ -328,6 +331,30 @@ Deno.serve(async (req) => {
       payloadPreview: payload,
     });
 
+    if (shouldNotifyIntrusion(data)) {
+      const pushResult = await sendPushForIntrusionEvent(supabase, data);
+
+      await logDebug(supabase, {
+        autorizado: true,
+        status: pushResult.failed > 0 ? 502 : 200,
+        tipo: "push_intrusion",
+        topic: readString(body.topic),
+        detalle: JSON.stringify({
+          evento_id: data.evento_id,
+          attempted: pushResult.attempted,
+          delivered: pushResult.delivered,
+          failed: pushResult.failed,
+          skipped: pushResult.skipped,
+          errors: pushResult.errors,
+        }),
+        bodyPreview: null,
+        payloadPreview: {
+          evento_id: data.evento_id,
+          sensor_id: data.sensor_id,
+        },
+      });
+    }
+
     return json({ ok: true, resultado: data }, 200);
   } catch (error) {
     console.error("mqtt-ingest error", error instanceof Error ? error.message : String(error));
@@ -516,6 +543,57 @@ async function logDebug(
   if (error) {
     console.warn("No se pudo guardar mqtt_ingest_debug", error.message);
   }
+}
+
+async function sendPushForIntrusionEvent(
+  supabase: ReturnType<typeof createClient>,
+  eventResult: {
+    evento_id?: unknown;
+    sensor_id?: unknown;
+  },
+) {
+  const eventoId = readNumber(eventResult.evento_id) ?? readString(eventResult.evento_id);
+  const sensorId = readString(eventResult.sensor_id);
+
+  if (!eventoId || !sensorId) {
+    return {
+      attempted: 0,
+      delivered: 0,
+      failed: 1,
+      invalidTokens: [],
+      errors: ["Evento de intrusion sin evento_id o sensor_id"],
+      responses: [],
+      skipped: true,
+    };
+  }
+
+  const { data: eventData, error } = await supabase
+    .from("eventos")
+    .select("id, sensor_id, sensores(nombre, ubicacion)")
+    .eq("id", eventoId)
+    .maybeSingle();
+
+  if (error) {
+    return {
+      attempted: 0,
+      delivered: 0,
+      failed: 1,
+      invalidTokens: [],
+      errors: [error.message],
+      responses: [],
+      skipped: true,
+    };
+  }
+
+  const sensorRelation = Array.isArray(eventData?.sensores)
+    ? eventData?.sensores[0]
+    : eventData?.sensores;
+
+  return await sendIntrusionPushNotification(supabase, {
+    eventoId,
+    sensorId,
+    ubicacion: sensorRelation?.ubicacion ?? sensorRelation?.nombre ?? null,
+  });
 }
 
 function json(body: unknown, status = 200) {

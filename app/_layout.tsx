@@ -6,6 +6,7 @@ import "react-native-reanimated";
 import { AlarmNotifier } from "@/components/alarm/alarm-notifier";
 import { ThemePreferenceProvider } from "@/contexts/theme-context";
 import { useTheme } from "@/hooks/use-theme";
+import { useRemoteNotifications } from "@/services/notification-service";
 
 export const unstable_settings = {
   anchor: "(tabs)",
@@ -22,6 +23,7 @@ export default function RootLayout() {
 function RootNavigation() {
   const { themeName, palette } = useTheme();
   const baseTheme = themeName === "dark" ? DarkTheme : DefaultTheme;
+  useRemoteNotifications();
 
   return (
     <ThemeProvider

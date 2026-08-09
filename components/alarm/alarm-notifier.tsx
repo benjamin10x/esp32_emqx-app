@@ -36,7 +36,7 @@ export function AlarmNotifier() {
     sirenWasActive.current = true;
     Vibration.vibrate([0, 700, 250, 700, 250, 1000]);
     Alert.alert(
-      "INTRUSION DETECTADA",
+      "Intrusion detectada",
       intrusionEvent?.sensores?.ubicacion
         ? `${intrusionEvent.sensores.ubicacion} fue abierto con el sistema armado.`
         : "La sirena esta activa. Revisa puerta principal y ventana.",

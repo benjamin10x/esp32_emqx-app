@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.publish-command]
 verify_jwt = false
+
+[functions.register-push-token]
+verify_jwt = false

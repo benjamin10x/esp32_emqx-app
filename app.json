@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "ESP32Alarma",
+    "name": "Nox",
     "slug": "ESP32Alarma",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "esp32alarma",
+    "scheme": "nox",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -23,7 +23,8 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.benylip.ESP32Alarma"
+      "package": "com.benylip.ESP32Alarma",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "static",
@@ -31,6 +32,13 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-notifications",
+        {
+          "color": "#EF4444",
+          "defaultChannel": "alarmas"
+        }
+      ],
       [
         "expo-splash-screen",
         {

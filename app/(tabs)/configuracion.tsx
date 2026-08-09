@@ -96,12 +96,12 @@ export default function Configuracion() {
       <SectionCard title="Acerca de">
         <View style={{ alignItems: "center", gap: spacing.md }}>
           <Image
-            source={require("@/assets/images/logo.png")}
+            source={require("@/assets/images/logoVertical.png")}
             contentFit="contain"
-            style={{ width: 112, height: 104 }}
+            style={{ width: 190, height: 92 }}
           />
           <Text style={{ color: palette.text, fontWeight: "900", fontSize: typography.subtitle }}>
-            ESP32Alarma
+            Nox
           </Text>
           <Text style={{ color: palette.textMuted, textAlign: "center", fontSize: typography.label }}>
             App movil para alarma inteligente de intrusion con ESP32, EMQX Cloud y Supabase.

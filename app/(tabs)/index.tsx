@@ -126,16 +126,16 @@ export default function Inicio() {
     <AppScreen refreshing={refrescando} onRefresh={refrescar}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
         <Image
-          source={require("@/assets/images/logo.png")}
+          source={require("@/assets/images/logoVertical.png")}
           contentFit="contain"
-          style={{ width: 58, height: 54 }}
+          style={{ width: 132, height: 54 }}
         />
         <View style={{ flex: 1 }}>
           <Text style={{ color: palette.textMuted, fontSize: typography.label }}>
             Seguridad inteligente
           </Text>
           <Text style={{ color: palette.text, fontSize: typography.subtitle, fontWeight: "900" }}>
-            {sistema?.nombre ?? "ESP32 Alarma"}
+            Nox
           </Text>
         </View>
       </View>
